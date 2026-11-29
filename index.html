@@ -376,7 +376,29 @@
     translateScript.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
     translateScript.async = true;
     document.head.appendChild(translateScript);
-</script>
+    // DANI: validation des dates + anti double envoi
+(function () {
+  const start = document.getElementById('startDate');
+  const end = document.getElementById('endDate');
+  const form = document.getElementById('bookingForm');
+  const today = new Date().toISOString().split('T')[0];
+  start.min = today;
+  end.min = today;
+  start.addEventListener('change', function () {
+    end.min = start.value || today;
+    if (end.value && end.value < start.value) end.value = '';
+  });
+  form.addEventListener('submit', function () {
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    setTimeout(function () { btn.disabled = false; }, 4000);
+  });
+})();
+</script> 
+    
+    
 
-</body>
+    
+</body
 </html>
+ 
