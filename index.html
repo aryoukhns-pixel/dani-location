@@ -394,6 +394,28 @@
     setTimeout(function () { btn.disabled = false; }, 4000);
   });
 })();
+    https://formspree.io/f/meagbveg// DANI: notification email via Formspree
+(function () {
+  const FORMSPREE_URL = 'https://formspree.io/f/XXXXXXXX';
+  document.getElementById('bookingForm').addEventListener('submit', function () {
+    const get = function (id) { return document.getElementById(id).value; };
+    const car = get('carRequested') === 'Autre' ? get('otherCarInput') : get('carRequested');
+    fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        nom: get('customerName'),
+        telephone: get('customerPhone'),
+        ville: get('city'),
+        voiture: car,
+        lieu: get('pickupSelect'),
+        langue: get('communicationLanguage'),
+        depart: get('startDate'),
+        retour: get('endDate')
+      })
+    }).catch(function () {});
+  });
+})();
 </script> 
     
     
