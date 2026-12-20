@@ -342,10 +342,30 @@
             status: 'nouveau'
         };
 
-        const { data, error } = await supabaseClient.from('bookings').insert([bookingData]);
-        
+        const emailResponse = await fetch('https://formspree.io/f/meagbveg', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                nom: bookingData.customer_name,
+                telephone: bookingData.phone,
+                ville: bookingData.city,
+                voiture: bookingData.requested_car,
+                lieu: bookingData.pickup_location,
+                langue: bookingData.language,
+                depart: bookingData.start_date,
+                retour: bookingData.end_date
+            })
+        });
+
+        if (!emailResponse.ok) {
+            alert("Impossible d'envoyer la demande par e-mail. Vérifiez Formspree puis réessayez.");
+            return;
+        }
+
+        const { error } = await supabaseClient.from('bookings').insert([bookingData]);
+
         if (error) {
-            alert("Erreur: " + error.message);
+            alert("La demande a été envoyée par e-mail, mais l'enregistrement a échoué : " + error.message);
         } else {
             document.getElementById('bookingForm').reset();
             document.getElementById('otherCarField').classList.add('hidden');
@@ -353,10 +373,6 @@
             document.getElementById('otherLocationField').classList.add('hidden');
             document.getElementById('otherLocationInput').removeAttribute('required');
             document.getElementById('successMessage').classList.remove('hidden');
-            
-            const phone = '212623406676';
-            const message = `Bonjour DANI, je suis ${bookingData.customer_name}. Je cherche une voiture : ${bookingData.requested_car} à ${bookingData.city} du ${bookingData.start_date} au ${bookingData.end_date}. Lieu de prise en charge : ${bookingData.pickup_location}. Langue souhaitée : ${bookingData.language}.`;
-            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
         }
     });
 
@@ -392,28 +408,6 @@
     const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
     setTimeout(function () { btn.disabled = false; }, 4000);
-  });
-})();
-    https://formspree.io/f/meagbveg// DANI: notification email via Formspree
-(function () {
-  const FORMSPREE_URL = 'https://formspree.io/f/XXXXXXXX';
-  document.getElementById('bookingForm').addEventListener('submit', function () {
-    const get = function (id) { return document.getElementById(id).value; };
-    const car = get('carRequested') === 'Autre' ? get('otherCarInput') : get('carRequested');
-    fetch(FORMSPREE_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        nom: get('customerName'),
-        telephone: get('customerPhone'),
-        ville: get('city'),
-        voiture: car,
-        lieu: get('pickupSelect'),
-        langue: get('communicationLanguage'),
-        depart: get('startDate'),
-        retour: get('endDate')
-      })
-    }).catch(function () {});
   });
 })();
 </script> 
